@@ -1,0 +1,11 @@
+# CLion
+/.idea
+/*-build-*
+
+# Visual Studio
+/.vs
+/out
+
+# vscode
+/.vscode
+/build
