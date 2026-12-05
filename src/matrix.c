@@ -122,11 +122,11 @@ void printMatrix(const matrix_t* a){
 matrix_t addMatrix(const matrix_t* a, const matrix_t* b){
     if (a->rows != b->rows || a->cols != b->cols) {
         matrix_t empty = {0, 0, NULL};
-        return empty; // Return an empty matrix if dimensions don't match
+        return empty; // leere Matrix zurückgeben, wenn die Dimensionen nicht übereinstimmen
     }
     matrix_t result = createMatrix_uninit(a->rows, a->cols);
     if (result.data == NULL) {
-        return result; // Return empty matrix if allocation fails
+        return result; // leere Matrix zurückgeben, wenn die Speicherzuweisung fehlschlägt
     }
     for (unsigned int i = 0; i < a->rows; i++) {
         for (unsigned int j = 0; j < a->cols; j++) {
@@ -140,7 +140,7 @@ matrix_t addMatrix(const matrix_t* a, const matrix_t* b){
 matrix_t scaleMatrix(const matrix_t* a, double factor){
     matrix_t result = createMatrix_uninit(a->rows, a->cols);
     if (result.data == NULL) {
-        return result; // Return empty matrix if allocation fails
+        return result; // leere Matrix zurückgeben, wenn die Speicherzuweisung fehlschlägt
     }
     for (unsigned int i = 0; i < a->rows; i++) {
         for (unsigned int j = 0; j < a->cols; j++) {
@@ -154,11 +154,11 @@ matrix_t scaleMatrix(const matrix_t* a, double factor){
 matrix_t subtractMatrix(const matrix_t* a, const matrix_t* b){
     if (a->rows != b->rows || a->cols != b->cols) {
         matrix_t empty = {0, 0, NULL};
-        return empty; // Return an empty matrix if dimensions don't match
+        return empty; // leere Matrix zurückgeben, wenn die Dimensionen nicht übereinstimmen
     }
     matrix_t result = createMatrix_uninit(a->rows, a->cols);
     if (result.data == NULL) {
-        return result; // Return empty matrix if allocation fails
+        return result; // leere Matrix zurückgeben, wenn die Speicherzuweisung fehlschlägt
     }
     for (unsigned int i = 0; i < a->rows; i++) {
         for (unsigned int j = 0; j < a->cols; j++) {
@@ -172,7 +172,7 @@ matrix_t subtractMatrix(const matrix_t* a, const matrix_t* b){
 matrix_t transposeMatrix(const matrix_t* a){
     matrix_t result = createMatrix_uninit(a->cols, a->rows);
     if (result.data == NULL) {
-        return result; // Return empty matrix if allocation fails
+        return result; // leere Matrix zurückgeben, wenn die Speicherzuweisung fehlschlägt
     }
     for (unsigned int i = 0; i < a->rows; i++) {
         for (unsigned int j = 0; j < a->cols; j++) {
@@ -186,11 +186,11 @@ matrix_t transposeMatrix(const matrix_t* a){
 matrix_t multiplyMatrix(const matrix_t* a, const matrix_t* b){
     if (a->cols != b->rows) {
         matrix_t empty = {0, 0, NULL};
-        return empty; // Return an empty matrix if dimensions don't match
+        return empty; // geht nicht, da die Spalten von a nicht mit den Zeilen von b übereinstimmen .
     }
-    matrix_t result = createMatrix_uninit(a->rows, b->cols);
+    matrix_t result = createMatrix_uninit(a->rows, b->cols); // neue Matrix erstellen
     if (result.data == NULL) {
-        return result; // Return empty matrix if allocation fails
+        return result; 
     }
     for (unsigned int i = 0; i < a->rows; i++) {
         for (unsigned int j = 0; j < b->cols; j++) {
@@ -205,8 +205,8 @@ matrix_t multiplyMatrix(const matrix_t* a, const matrix_t* b){
 }
 //3b) Determinante
 double determinantMatrix(const matrix_t* a){
-    if (a->rows != a->cols) {
-        return 0.0; // Not a square matrix, determinant is undefined
+    if (a->rows != a->cols) {// quadratische Matrix
+        return 0.0; 
     }
     if (a->rows == 1) {
         return getMatrixElement(a, 0, 0);
@@ -218,7 +218,7 @@ double determinantMatrix(const matrix_t* a){
     for (unsigned int j = 0; j < a->cols; j++) {
         matrix_t submatrix = createMatrix_uninit(a->rows - 1, a->cols - 1);
         if (submatrix.data == NULL) {
-            return 0.0; // Allocation failed
+            return 0.0; 
         }
         for (unsigned int i = 1; i < a->rows; i++) {
             unsigned int subcol = 0;
@@ -237,7 +237,7 @@ double determinantMatrix(const matrix_t* a){
 matrix_t adjugateMatrix(const matrix_t* a){
     if (a->rows != a->cols) {
         matrix_t empty = {0, 0, NULL};
-        return empty; // Not a square matrix, adjugate is undefined
+        return empty; // nicht quadratische Matrix, daher keine Adjunkte
     }
     if (a->rows == 1) {
         matrix_t result = createMatrix_uninit(1, 1);
@@ -248,14 +248,14 @@ matrix_t adjugateMatrix(const matrix_t* a){
     }
     matrix_t result = createMatrix_uninit(a->rows, a->cols);
     if (result.data == NULL) {
-        return result; // Return empty matrix if allocation fails
+        return result; // rückgabe einer leeren Matrix, wenn die Speicherzuweisung fehlschlägt
     }
     for (unsigned int i = 0; i < a->rows; i++) {
         for (unsigned int j = 0; j < a->cols; j++) {
             matrix_t submatrix = createMatrix_uninit(a->rows - 1, a->cols - 1);
             if (submatrix.data == NULL) {
                 freeMatrix(&result);
-                return result; // Allocation failed
+                return result; 
             }
             unsigned int subrow = 0;
             for (unsigned int k = 0; k < a->rows; k++) {
@@ -269,7 +269,7 @@ matrix_t adjugateMatrix(const matrix_t* a){
             }
             double subdet = determinantMatrix(&submatrix);
             freeMatrix(&submatrix);
-            setMatrixElement(&result, j, i, ((i + j) % 2 == 0 ? 1 : -1) * subdet); // Note the transpose here
+            setMatrixElement(&result, j, i, ((i + j) % 2 == 0 ? 1 : -1) * subdet); 
         }
     }
     return result;
@@ -279,11 +279,11 @@ matrix_t inverseMatrix(const matrix_t* a){
     double det = determinantMatrix(a);
     if (fabs(det) < 1e-10) {
         matrix_t empty = {0, 0, NULL};
-        return empty; // Not invertible
+        return empty; // unterminiert, da die Determinante nahe null ist, was bedeutet, dass die Matrix nicht invertierbar ist
     }
     matrix_t adj = adjugateMatrix(a);
     if (adj.data == NULL) {
-        return adj; // Allocation failed
+        return adj; // fehler bei der Berechnung der Adjunkte, daher Rückgabe einer leeren Matrix
     }
     matrix_t result = scaleMatrix(&adj, 1.0 / det);
     freeMatrix(&adj);
